@@ -33,6 +33,14 @@ label{display:block;color:#d7c8e5;margin:10px 0 5px}input,select{background:#0b0
 .balancePill{display:flex;align-items:center;gap:8px;background:#1d1428;border:1px solid #76509a;border-radius:12px;padding:8px 13px;color:#f5d98b;font-weight:850;white-space:nowrap}.balancePill small{color:#bda9ce;font-weight:500}.adminActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.logline{padding:10px 0;border-bottom:1px solid #30203f;color:#cbbbd9}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#241438;border:1px solid #9d5bd2;border-radius:12px;padding:12px 18px;z-index:20;box-shadow:0 8px 30px #0009;max-width:90vw}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{height:auto;position:relative;padding:14px}.nav{grid-template-columns:repeat(4,1fr);margin-top:15px}.nav button{font-size:12px;padding:8px}.sidebottom{display:none}.span8,.span4{grid-column:span 12}.heroStats{display:none}}
 @media(max-width:560px){.nav{grid-template-columns:repeat(3,1fr)}.server{grid-template-columns:48px 1fr}.server>div:last-child{grid-column:2}.serverArt{height:48px}.vipcards,.two{grid-template-columns:1fr}.hero{padding:20px}.hero:after{right:-50px}.search{min-width:0;width:100%}}
+
+.ownerConnect{margin-top:18px;padding:16px;border:1px solid #6b3b91;border-radius:14px;background:linear-gradient(145deg,#21102c,#170d1b)}
+.ownerConnect input{width:100%;margin:6px 0 12px;padding:11px;border:1px solid #49345e;border-radius:9px;background:#0b0812;color:#fff}
+.ownerGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.ownerGrid label{display:block;color:#cdbbd0;font-size:12px}.ownerGrid input{margin-top:5px}
+.ownerStatus{font-size:13px;margin-top:10px;color:#cdbbd0}.ownerStatus.ok{color:#43d69b}.ownerStatus.err{color:#ff819e}
+@media(max-width:700px){.ownerGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.ownerGrid{grid-template-columns:1fr}}
 </style></head>
 <body><div class="layout">
 <aside class="sidebar">
@@ -81,12 +89,44 @@ label{display:block;color:#d7c8e5;margin:10px 0 5px}input,select{background:#0b0
 <section class="page" id="store"><div class="sectionhead"><h2>VIP Store</h2><span class="pill">NEXUS PRIVILEGES</span></div><div class="vipcards" id="vipCards"></div><div class="notice" style="margin-top:14px">Покупки демонстрационные: реальные списания NXC и выдача привилегий пока не подключены.</div></section>
 <section class="page" id="missions"><div class="sectionhead"><h2>Ежедневные задания</h2><span class="pill">DAILY MISSIONS</span></div><div class="grid"><div class="card span8" id="missionList"></div><div class="card span4"><h3>Награды за вход</h3><div class="metric coin">+25 NXC</div><p class="muted">Ежедневный вход</p><div class="notice">Максимум за 3 ежедневных задания — 60 NXC.</div></div></div></section>
 <section class="page" id="seasons"><div class="sectionhead"><h2>Сезонный рейтинг</h2><span class="pill">30 DAYS</span></div><div class="grid"><div class="card span8"><h3>Сезон #1 — NEXUS</h3><p class="muted">Соревнуйся за место в сезонной таблице.</p><div id="seasonTable"></div></div><div class="card span4"><h3>Награды топ-3</h3><p>🥇 1 место — <b class="coin">500 NXC</b></p><p>🥈 2 место — <b class="coin">300 NXC</b></p><p>🥉 3 место — <b class="coin">150 NXC</b></p><p class="muted">История сезонов предусмотрена концепцией; реальное сохранение ещё не подключено.</p></div></div></section>
-<section class="page" id="owner"><div class="sectionhead"><h2>OWNER / ADMIN</h2><span class="pill">ACCESS CONTROL CONCEPT</span></div><div class="card"><div class="notice">Эта страница — демонстрация интерфейса. Она не подтверждает личность через Steam и не выдаёт реальные права. Настоящая проверка должна выполняться сервером.</div><h3 style="margin-top:20px">Настройка публичного отображения</h3><p class="muted">OWNER и ADMIN смогут показываться под другой меткой. Настоящие права не меняются.</p><label for="disguiseRole">Показывать как</label><select id="disguiseRole"><option>PLAYER</option><option>VIP</option><option>VIP+</option><option>PREMIUM</option></select><label><input type="checkbox" id="disguiseOn" style="width:auto"> Скрыть настоящую привилегию в публичном профиле</label><button onclick="saveDisguise()">Сохранить</button><span id="disguiseStatus" class="muted" style="margin-left:10px"></span><hr style="border-color:#392451;margin:22px 0"><h3>OWNER идентификатор проекта</h3><code>76561198781151542</code><p class="muted">ID записан в конфигурацию проекта как заявленный владелец. До серверной установки и безопасной Steam-аутентификации это не активная авторизация.</p></div></section>
+<section class="page" id="owner"><div class="sectionhead"><h2>OWNER / ADMIN</h2><span class="pill">ACCESS CONTROL CONCEPT</span></div><div class="card"><div class="notice">Эта страница — демонстрация интерфейса. Она не подтверждает личность через Steam и не выдаёт реальные права. Настоящая проверка должна выполняться сервером.</div><h3 style="margin-top:20px">Настройка публичного отображения</h3><p class="muted">OWNER и ADMIN смогут показываться под другой меткой. Настоящие права не меняются.</p><label for="disguiseRole">Показывать как</label><select id="disguiseRole"><option>PLAYER</option><option>VIP</option><option>VIP+</option><option>PREMIUM</option></select><label><input type="checkbox" id="disguiseOn" style="width:auto"> Скрыть настоящую привилегию в публичном профиле</label><button onclick="saveDisguise()">Сохранить</button><span id="disguiseStatus" class="muted" style="margin-left:10px"></span><hr style="border-color:#392451;margin:22px 0"><h3>OWNER идентификатор проекта</h3><code>76561198781151542</code><p class="muted">SteamID64 проекта: 76561198781151542. Вход OWNER для управления адресами выполняется через отдельную учётную запись Supabase.</p>
+<div class="ownerConnect">
+ <h3>Управление адресами CONNECT</h3>
+ <p class="muted">Войди в OWNER-аккаунт. Адреса сохраняются в общей базе и отображаются всем посетителям сайта.</p>
+ <div id="ownerLoginBox">
+  <label for="ownerEmail">Email OWNER</label><input id="ownerEmail" type="email" autocomplete="username" placeholder="Твоя почта">
+  <label for="ownerPassword">Пароль OWNER</label><input id="ownerPassword" type="password" autocomplete="current-password" placeholder="Пароль аккаунта Supabase">
+  <button onclick="ownerLogin()">Войти в OWNER</button>
+ </div>
+ <div id="ownerEditor" hidden>
+  <div class="muted" id="ownerSignedIn"></div>
+  <div class="ownerGrid">
+   <div><label for="ip-public">PUBLIC IP</label><input id="ip-public" placeholder="176.9.62.21"></div>
+   <div><label for="port-public">PUBLIC PORT</label><input id="port-public" type="number" min="1" max="65535" placeholder="10115"></div>
+   <div><label for="ip-dm">DEATHMATCH IP</label><input id="ip-dm" placeholder="IP сервера"></div>
+   <div><label for="port-dm">DEATHMATCH PORT</label><input id="port-dm" type="number" min="0" max="65535" placeholder="Порт"></div>
+   <div><label for="ip-awp">AWP IP</label><input id="ip-awp" placeholder="IP сервера"></div>
+   <div><label for="port-awp">AWP PORT</label><input id="port-awp" type="number" min="0" max="65535" placeholder="Порт"></div>
+   <div><label for="ip-bhop">BHOP IP</label><input id="ip-bhop" placeholder="IP сервера"></div>
+   <div><label for="port-bhop">BHOP PORT</label><input id="port-bhop" type="number" min="0" max="65535" placeholder="Порт"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button onclick="saveServerAddresses()">СОХРАНИТЬ АДРЕСА</button><button class="ghost" onclick="ownerLogout()">Выйти</button></div>
+ </div>
+ <div id="ownerConnectStatus" class="ownerStatus">Статус: не выполнен вход.</div>
+</div></div></section>
 <section class="page" id="admin"><div class="sectionhead"><h2>ADMIN PANEL</h2><span class="pill">MODERATION</span></div><div class="notice">Макет админ-панели. Действия пока не отправляются на CS2-сервер. Настоящие права ADMIN должны проверяться сервером, а не этой страницей.</div><div class="grid" style="margin-top:14px"><div class="card span8"><h3>Управление игроками</h3><div class="fieldrow"><div><label for="adminPlayer">Игрок / SteamID</label><input id="adminPlayer" placeholder="Ник или SteamID игрока"></div><div><label for="adminReason">Причина</label><input id="adminReason" placeholder="Например: подозрение в читах"></div></div><div class="adminActions" style="margin-top:14px"><button onclick="adminAction('Вызов на проверку')">Вызвать на проверку</button><button class="ghost" onclick="adminAction('Предупреждение')">Выдать предупреждение</button><button class="ghost" onclick="adminAction('Кик')">Кикнуть игрока</button><button onclick="adminAction('Бан (макет)')">Бан после проверки</button></div><p class="muted">Бан должен требовать доказательства, срок и причину; журнал действий сохраняется на сервере.</p></div><div class="card span4"><h3>Журнал действий</h3><div id="adminLog"><p class="muted">Пока действий нет.</p></div></div></div></section>
 <section class="page" id="troll"><div class="sectionhead"><h2>TROLL PANEL</h2><span class="pill">OWNER ONLY</span></div><div class="notice">Панель задумана только для OWNER. Здесь доступны лишь безопасные визуальные розыгрыши: без блокировки управления, ослепления, сокрытия противников или имитации системных ошибок. Сейчас это демонстрация интерфейса.</div><div class="grid" style="margin-top:14px"><div class="card span6"><h3>Выбрать конкретного игрока</h3><label for="trollPlayer">Ник / SteamID игрока</label><input id="trollPlayer" placeholder="Введи игрока вручную"><label for="trollEffect">Безопасный розыгрыш</label><select id="trollEffect"><option>Короткая фиолетовая вспышка интерфейса</option><option>Комичный конфетти-эффект</option><option>Шуточное сообщение NEXUS</option></select><button style="margin-top:14px" onclick="runTroll()">Подготовить розыгрыш</button></div><div class="card span6"><h3>Статус</h3><div id="trollStatus" class="muted">Игрок не выбран. Ничего не отправлено на сервер.</div></div></div></section>
 <div class="footer">NEXUS CS2 NETWORK • YOUR GAME. YOUR NETWORK.</div>
 </main></div><div id="toast" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// NEXUS Supabase public configuration. Replace the placeholder with your saved sb_publishable_ key before publishing.
+const NEXUS_SUPABASE_URL = 'https://lovltwxoxsdyvyysugbl.supabase.co';
+const NEXUS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_raLdkPqr4mtP-uQcDxcA7g_XlIKb6s_';
+const NEXUS_OWNER_UID = 'a61f327d-0c86-4a6b-8c46-78af4bce08fe';
+const nexusSupabase = (window.supabase && NEXUS_SUPABASE_PUBLISHABLE_KEY !== 'PASTE_SUPABASE_PUBLISHABLE_KEY_HERE')
+  ? window.supabase.createClient(NEXUS_SUPABASE_URL, NEXUS_SUPABASE_PUBLISHABLE_KEY)
+  : null;
 const servers=[
  {name:'NEXUS PUBLIC #1',mode:'Public',map:'de_dust2',slots:'0 / 12',ip:'176.9.62.21:10115',desc:'Classic Public • Основной сервер',status:'Адрес известен • сервер запускается вручную',emoji:'♛'},
  {name:'NEXUS DEATHMATCH',mode:'Deathmatch',map:'de_dust2',slots:'—',ip:'',desc:'Быстрая игра и разминка',status:'Сервер ещё не подключён',emoji:'⚔'},
@@ -120,4 +160,45 @@ function adminAction(action){const player=document.getElementById('adminPlayer')
 function runTroll(){const player=document.getElementById('trollPlayer').value.trim();const effect=document.getElementById('trollEffect').value;if(!player){toast('Выбери конкретного игрока');return;}document.getElementById('trollStatus').innerHTML=`Подготовлен розыгрыш для <b>${player.replace(/[<>]/g,'')}</b>: ${effect}.<br><small class="muted">Это только макет — команда в CS2 не отправлялась.</small>`;toast('Макет розыгрыша подготовлен');}
 function saveDisguise(){let role=document.getElementById('disguiseRole').value,on=document.getElementById('disguiseOn').checked;localStorage.setItem('nexus_disguise_role',role);localStorage.setItem('nexus_disguise_on',on?'1':'0');document.getElementById('disguiseStatus').textContent='Сохранено локально (демо)';}
 document.getElementById('disguiseRole').value=localStorage.getItem('nexus_disguise_role')||'PLAYER';document.getElementById('disguiseOn').checked=localStorage.getItem('nexus_disguise_on')==='1';
+
+// Shared server addresses: public visitors read the database; only the OWNER UID can update it (RLS).
+const nexusServerIds = ['public','dm','awp','bhop'];
+function ownerStatus(message,kind=''){const el=document.getElementById('ownerConnectStatus');if(el){el.textContent=message;el.className='ownerStatus '+kind;}}
+function setOwnerEditorVisible(visible){document.getElementById('ownerLoginBox').hidden=visible;document.getElementById('ownerEditor').hidden=!visible;}
+async function loadNexusServerAddresses(){
+ if(!nexusSupabase){ownerStatus('Подключение не настроено: добавь publishable key в конфигурацию сайта.','err');return;}
+ const {data,error}=await nexusSupabase.from('nexus_servers').select('id,name,ip,port');
+ if(error){console.error(error);ownerStatus('Не удалось загрузить адреса из базы: '+error.message,'err');return;}
+ for(const row of (data||[])){
+  const server=servers.find(x=>({Public:'public',Deathmatch:'dm',AWP:'awp',BHOP:'bhop'}[x.mode]===row.id));
+  if(server){server.ip=(row.ip&&Number(row.port)>0)?`${row.ip}:${row.port}`:'';server.status=server.ip?'Адрес загружен из общей базы':'Сервер ещё не подключён';}
+  const ipInput=document.getElementById('ip-'+row.id),portInput=document.getElementById('port-'+row.id);
+  if(ipInput)ipInput.value=row.ip||'';if(portInput)portInput.value=row.port||'';
+ }
+ renderServers(document.querySelector('#filters button.active')?.dataset.filter||'Все',document.getElementById('globalSearch').value);
+ document.getElementById('homeServers').innerHTML=serverCard(servers[0]);
+}
+async function ownerLogin(){
+ if(!nexusSupabase){ownerStatus('Сначала добавь publishable key в конфигурацию сайта.','err');return;}
+ const email=document.getElementById('ownerEmail').value.trim(),password=document.getElementById('ownerPassword').value;
+ if(!email||!password){ownerStatus('Введи email и пароль OWNER.','err');return;}
+ ownerStatus('Выполняется вход…');
+ const {data,error}=await nexusSupabase.auth.signInWithPassword({email,password});
+ if(error){ownerStatus('Ошибка входа: '+error.message,'err');return;}
+ if(data.user?.id!==NEXUS_OWNER_UID){await nexusSupabase.auth.signOut();ownerStatus('Доступ запрещён: это не OWNER-аккаунт проекта.','err');return;}
+ document.getElementById('ownerSignedIn').textContent='Вход выполнен: '+data.user.email+' • OWNER';
+ setOwnerEditorVisible(true);ownerStatus('OWNER подтверждён. Загружаем адреса…','ok');await loadNexusServerAddresses();
+}
+async function ownerLogout(){if(nexusSupabase)await nexusSupabase.auth.signOut();setOwnerEditorVisible(false);ownerStatus('Выход выполнен.');}
+async function saveServerAddresses(){
+ if(!nexusSupabase){ownerStatus('Supabase не настроен.','err');return;}
+ const {data:{user}}=await nexusSupabase.auth.getUser();
+ if(!user||user.id!==NEXUS_OWNER_UID){ownerStatus('Нет прав OWNER. Выполни вход заново.','err');setOwnerEditorVisible(false);return;}
+ const rows=nexusServerIds.map(id=>({id,name:({public:'PUBLIC',dm:'DEATHMATCH',awp:'AWP',bhop:'BHOP'})[id],ip:document.getElementById('ip-'+id).value.trim(),port:Number(document.getElementById('port-'+id).value||0)}));
+ for(const row of rows){if(row.port<0||row.port>65535||!Number.isInteger(row.port)){ownerStatus('Проверь порт: допустимы значения от 0 до 65535.','err');return;}if(row.ip&&!/^[a-zA-Z0-9.-]+$/.test(row.ip)){ownerStatus('IP/домен содержит недопустимые символы.','err');return;}if(row.ip&&row.port===0){ownerStatus('Для заполненного IP укажи порт.','err');return;}}
+ ownerStatus('Сохраняем адреса…');
+ for(const row of rows){const {error}=await nexusSupabase.from('nexus_servers').update({name:row.name,ip:row.ip,port:row.port}).eq('id',row.id);if(error){console.error(error);ownerStatus('Не удалось сохранить '+row.id+': '+error.message,'err');return;}}
+ ownerStatus('Адреса сохранены! Они обновятся у всех посетителей сайта.','ok');await loadNexusServerAddresses();toast('Адреса NEXUS обновлены');
+}
+if(nexusSupabase){loadNexusServerAddresses();nexusSupabase.auth.getSession().then(({data})=>{const user=data.session?.user;if(user?.id===NEXUS_OWNER_UID){document.getElementById('ownerSignedIn').textContent='Вход выполнен: '+user.email+' • OWNER';setOwnerEditorVisible(true);loadNexusServerAddresses();}});}
 </script></body></html>
