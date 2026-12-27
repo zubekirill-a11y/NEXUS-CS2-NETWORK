@@ -118,6 +118,16 @@ label{display:block;color:#d7c8e5;margin:10px 0 5px}input,select{background:#0b0
 <section class="page" id="troll"><div class="sectionhead"><h2>TROLL PANEL</h2><span class="pill">OWNER ONLY</span></div><div class="notice">Панель задумана только для OWNER. Здесь доступны лишь безопасные визуальные розыгрыши: без блокировки управления, ослепления, сокрытия противников или имитации системных ошибок. Сейчас это демонстрация интерфейса.</div><div class="grid" style="margin-top:14px"><div class="card span6"><h3>Выбрать конкретного игрока</h3><label for="trollPlayer">Ник / SteamID игрока</label><input id="trollPlayer" placeholder="Введи игрока вручную"><label for="trollEffect">Безопасный розыгрыш</label><select id="trollEffect"><option>Короткая фиолетовая вспышка интерфейса</option><option>Комичный конфетти-эффект</option><option>Шуточное сообщение NEXUS</option></select><button style="margin-top:14px" onclick="runTroll()">Подготовить розыгрыш</button></div><div class="card span6"><h3>Статус</h3><div id="trollStatus" class="muted">Игрок не выбран. Ничего не отправлено на сервер.</div></div></div></section>
 <div class="footer">NEXUS CS2 NETWORK • YOUR GAME. YOUR NETWORK.</div>
 </main></div><div id="toast" class="toast hidden"></div>
+<div id="passwordRecoveryPanel" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(5,3,12,.94);display:none;align-items:center;justify-content:center;padding:20px">
+ <div style="width:min(440px,100%);background:#160d22;border:1px solid #9b4dff;border-radius:18px;padding:24px;box-shadow:0 0 35px #7c2cff55">
+  <h2 style="margin-top:0">Смена пароля NEXUS</h2>
+  <p class="muted">Введи новый пароль для аккаунта OWNER Supabase.</p>
+  <label for="recoveryNewPassword">Новый пароль</label><input id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Не менее 8 символов">
+  <label for="recoveryConfirmPassword">Повтори новый пароль</label><input id="recoveryConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Повтори пароль">
+  <button id="recoverySaveButton" onclick="saveRecoveredPassword()" style="margin-top:14px">СОХРАНИТЬ НОВЫЙ ПАРОЛЬ</button>
+  <p id="recoveryStatus" class="muted" aria-live="polite" style="margin-bottom:0"></p>
+ </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // NEXUS Supabase public configuration. Replace the placeholder with your saved sb_publishable_ key before publishing.
@@ -127,6 +137,30 @@ const NEXUS_OWNER_UID = 'a61f327d-0c86-4a6b-8c46-78af4bce08fe';
 const nexusSupabase = (window.supabase && NEXUS_SUPABASE_PUBLISHABLE_KEY !== 'PASTE_SUPABASE_PUBLISHABLE_KEY_HERE')
   ? window.supabase.createClient(NEXUS_SUPABASE_URL, NEXUS_SUPABASE_PUBLISHABLE_KEY)
   : null;
+function showPasswordRecovery(){
+ const panel=document.getElementById('passwordRecoveryPanel');
+ if(panel){panel.hidden=false;panel.style.display='flex';go('owner');document.getElementById('recoveryNewPassword').focus();}
+}
+async function saveRecoveredPassword(){
+ const first=document.getElementById('recoveryNewPassword').value;
+ const second=document.getElementById('recoveryConfirmPassword').value;
+ const status=document.getElementById('recoveryStatus');
+ if(first.length<8){status.textContent='Пароль должен содержать минимум 8 символов.';return;}
+ if(first!==second){status.textContent='Пароли не совпадают.';return;}
+ if(!nexusSupabase){status.textContent='Подключение к Supabase не настроено.';return;}
+ const button=document.getElementById('recoverySaveButton');button.disabled=true;status.textContent='Сохраняем новый пароль…';
+ const {error}=await nexusSupabase.auth.updateUser({password:first});
+ button.disabled=false;
+ if(error){status.textContent='Ошибка: '+error.message;return;}
+ status.textContent='Пароль успешно изменён! Теперь войди в OWNER с новым паролем.';
+ document.getElementById('ownerPassword').value=first;
+ document.getElementById('passwordRecoveryPanel').style.display='none';
+ document.getElementById('passwordRecoveryPanel').hidden=true;
+ ownerStatus('Пароль изменён. Теперь нажми «Войти в OWNER».','ok');
+}
+if(nexusSupabase){
+ nexusSupabase.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showPasswordRecovery();});
+}
 const servers=[
  {name:'NEXUS PUBLIC #1',mode:'Public',map:'de_dust2',slots:'0 / 12',ip:'176.9.62.21:10115',desc:'Classic Public • Основной сервер',status:'Адрес известен • сервер запускается вручную',emoji:'♛'},
  {name:'NEXUS DEATHMATCH',mode:'Deathmatch',map:'de_dust2',slots:'—',ip:'',desc:'Быстрая игра и разминка',status:'Сервер ещё не подключён',emoji:'⚔'},
